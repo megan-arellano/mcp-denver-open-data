@@ -47,10 +47,10 @@ begin
   puts "Testing download_dataset with trails-and-sidewalks dataset..."
   stdin.puts(download_request.to_json)
   stdin.flush
-  
+
   response = JSON.parse(stdout.gets)
   puts "Download response received:"
-  
+
   if response["result"] && response["result"]["content"]
     content = response["result"]["content"][0]["text"]
     puts content

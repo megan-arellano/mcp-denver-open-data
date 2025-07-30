@@ -23,7 +23,7 @@ class DenverGeospatialServer
 
   def create_server
     server_instance = self
-    
+
     server = MCP::Server.new(
       name: "denver_geospatial",
       version: "1.0.0",

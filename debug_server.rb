@@ -38,22 +38,22 @@ begin
     }
   ) do |query:|
     STDERR.puts "Tool called with query: #{query}"
-    
+
     begin
       STDERR.puts "Calling client.search_datasets..."
       results = client.search_datasets(query: query, limit: 2)
       STDERR.puts "Got results: #{results.length} items"
-      
+
       MCP::Tool::Response.new([
         {
-          type: "text", 
+          type: "text",
           text: "Found #{results.length} datasets"
         }
       ])
     rescue => e
       STDERR.puts "Error in tool: #{e.class}: #{e.message}"
       STDERR.puts e.backtrace.join("\n")
-      
+
       MCP::Tool::Response.new([
         {
           type: "text",

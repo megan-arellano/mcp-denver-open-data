@@ -14,7 +14,7 @@ module DenverGeospatial
         faraday.request :url_encoded
         faraday.response :json
         faraday.adapter Faraday.default_adapter
-        faraday.options.timeout = 30
+        faraday.options.timeout = 3000
         faraday.options.open_timeout = 10
         faraday.headers['Accept'] = 'application/json'
         faraday.headers['User-Agent'] = 'MCP-Denver-Geospatial-Client/1.0'
@@ -36,6 +36,7 @@ module DenverGeospatial
         datasets = filter_by_updated_date(datasets, updated_within_days) if updated_within_days
         datasets = datasets.first(limit)
 
+
         format_search_results(datasets)
       rescue Faraday::TimeoutError => e
         raise "API request timed out: #{e.message}"
@@ -45,6 +46,23 @@ module DenverGeospatial
         raise "Unexpected error: #{e.message}"
       end
     end
+
+    def search_datasets_with_retry(query:, format: nil, updated_within_days: nil, limit: 20, retries: 3)
+      attempt = 0
+      begin
+        search_datasets(query: query, format: format, updated_within_days: updated_within_days, limit: limit)
+      rescue => e
+        attempt += 1
+        if attempt <= retries && e.message.include?("API Error: 5") # Retry on 5xx errors
+          sleep(2 ** attempt) # Exponential backoff: 2s, 4s, 8s
+          retry
+        else
+          raise e
+        end
+      end
+    end
+
+
 
     # Get detailed information about a specific dataset
     def get_dataset_info(dataset_id)
@@ -87,12 +105,12 @@ module DenverGeospatial
       datasets = []
 
       # Handle both Hash and Array responses
-      data = response_data.is_a?(Hash) ? response_data : JSON.parse(response_data)
+      data = response_data.is_a?(Hash) ? response_data["dcat:dataset"] : JSON.parse(response_data)["dcat:dataset"]
 
       # Look for datasets in various DCAT-AP structures
-      dataset_list = data['@graph'] || data['dataset'] || data['datasets'] || [data].flatten
+      # dataset_list = data['@graph'] || data['dataset'] || data['datasets'] || [data].flatten
 
-      dataset_list.each do |item|
+      data.each do |item|
         next unless item.is_a?(Hash)
         next unless item['@type']&.include?('dcat:Dataset') || item['@type'] == 'Dataset'
 

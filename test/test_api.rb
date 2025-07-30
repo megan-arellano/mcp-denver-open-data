@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative 'lib/denver_geospatial_client'
+require_relative '../lib/denver_geospatial_client'
 
 puts "Testing API Client directly..."
 

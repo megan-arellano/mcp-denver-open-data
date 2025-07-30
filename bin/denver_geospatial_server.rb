@@ -22,6 +22,8 @@ class DenverGeospatialServer
   private
 
   def create_server
+    server_instance = self
+    
     server = MCP::Server.new(
       name: "denver_geospatial",
       version: "1.0.0",
@@ -63,7 +65,7 @@ class DenverGeospatialServer
         required: ["query"]
       }
     ) do |query:, format: nil, updated_within_days: nil, limit: 20|
-      handle_search_datasets(query, format, updated_within_days, limit)
+      server_instance.handle_search_datasets(query, format, updated_within_days, limit)
     end
 
     # Define download_dataset tool
@@ -86,11 +88,15 @@ class DenverGeospatialServer
         required: ["dataset_id"]
       }
     ) do |dataset_id:, format: nil|
-      handle_download_dataset(dataset_id, format)
+      server_instance.handle_download_dataset(dataset_id, format)
     end
 
     server
   end
+
+  public
+
+  # Public methods for tool handlers
 
   def handle_search_datasets(query, format, updated_within_days, limit)
     begin

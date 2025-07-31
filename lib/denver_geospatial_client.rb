@@ -8,6 +8,8 @@ require_relative 'utils'
 module DenverGeospatial
   # Client for interacting with Denver's Open Data API
   class Client
+    include Utils
+
     BASE_URL = 'https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1'
 
     def initialize
@@ -122,19 +124,19 @@ module DenverGeospatial
     end
 
     def parse_dataset(dataset_data)
-      title = Utils.extract_title(dataset_data)
-      description = Utils.extract_description(dataset_data)
+      title = extract_title(dataset_data)
+      description = extract_description(dataset_data)
 
       {
         id: dataset_data['@id'] || dataset_data['identifier'] || title.gsub(/\s+/, '_').downcase,
         title: title,
         description: description,
-        modified: Utils.extract_date(dataset_data['dct:modified'] || dataset_data['modified']),
-        publisher: Utils.extract_publisher(dataset_data),
-        themes: Utils.extract_themes(dataset_data),
-        keywords: Utils.extract_keywords(dataset_data),
-        spatial: Utils.extract_spatial(dataset_data),
-        distributions: Utils.extract_distributions(dataset_data)
+        modified: extract_date(dataset_data['dct:modified'] || dataset_data['modified']),
+        publisher: extract_publisher(dataset_data),
+        themes: extract_themes(dataset_data),
+        keywords: extract_keywords(dataset_data),
+        spatial: extract_spatial(dataset_data),
+        distributions: extract_distributions(dataset_data)
       }
     end
 

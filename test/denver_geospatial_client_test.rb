@@ -12,7 +12,7 @@ class DenverGeospatialClientTest < Minitest::Test
     VCR.use_cassette("search_datasets_parks") do
       result = @client.search_datasets(query: "parks", limit: 10)
 
-      assert_operator result.length, :>, 0
+      assert result.length == 10
       dataset = result.first
       assert dataset[:id]
       assert dataset[:title]
@@ -22,26 +22,39 @@ class DenverGeospatialClientTest < Minitest::Test
 
   def test_search_datasets_with_format_filter
     VCR.use_cassette("search_datasets_with_csv_filter") do
-      result = @client.search_datasets(query: "data", format: "CSV")
+      result = @client.search_datasets(query: "311", format: "CSV")
 
-      assert_operator result.length, :>=, 0
-      # If results exist, verify they have CSV format
-      if result.any?
-        assert result.first[:available_formats].any? { |format| format.upcase.include?("CSV") }
-      end
+      assert result.first[:available_formats].any? { |format| format.upcase.include?("CSV") }
+
+      assert result.all? { |dataset|
+        dataset[:available_formats].any? { |format| format.upcase.include?("CSV") }
+      }, "All datasets should have CSV format available when filtering by CSV"
     end
   end
 
   def test_search_datasets_with_updated_within_days_filter
     VCR.use_cassette("search_datasets_recent") do
-      result = @client.search_datasets(query: "dataset", updated_within_days: 30)
+      result = @client.search_datasets(query: "311", updated_within_days: 30)
 
-      # Test that the method works - specific results may vary
-      assert_instance_of Array, result
+      # Get the cassette creation date
+      cassette_path = File.join("test", "vcr_cassettes", "search_datasets_recent.yml")
+      cassette_created_at = File.mtime(cassette_path)
+
+      # Check that all results have modified dates within 30 days of cassette creation
+      result.each do |dataset|
+        if dataset[:modified]
+          modified_date = Date.parse(dataset[:modified])
+          cassette_date = cassette_created_at.to_date
+
+          days_difference = (cassette_date - modified_date).abs
+
+          assert days_difference <= 30,
+            "Dataset '#{dataset[:title]}' was modified #{days_difference} days from cassette creation (#{modified_date} vs #{cassette_date})"
+        end
+      end
     end
   end
 
-  # Keep WebMock for error conditions since we want to test error handling
   def test_search_datasets_with_api_error
     stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
       .with(query: { q: "error" })
@@ -64,72 +77,6 @@ class DenverGeospatialClientTest < Minitest::Test
     end
 
     assert_match(/API request timed out/, error.message)
-  end
-
-  def test_search_datasets_with_retry_success_on_first_attempt
-    VCR.use_cassette("search_datasets_retry_success") do
-      result = @client.search_datasets_with_retry(query: "test")
-
-      assert_instance_of Array, result
-    end
-  end
-
-  def test_search_datasets_with_retry_success_after_failures
-    mock_response_data = {
-      "dcat:dataset" => [
-        {
-          "@type" => "dcat:Dataset",
-          "@id" => "dataset1",
-          "dct:title" => "Test Dataset",
-          "dcat:distribution" => []
-        }
-      ]
-    }
-
-    stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
-      .with(query: { q: "retry" })
-      .to_return(
-        { status: 500 },
-        { status: 502 },
-        {
-          status: 200,
-          body: mock_response_data.to_json,
-          headers: { 'Content-Type' => 'application/json' }
-        }
-      )
-
-    # Mock sleep to speed up test
-    sleep_calls = []
-    original_sleep = method(:sleep)
-    define_singleton_method(:sleep) { |duration| sleep_calls << duration }
-
-    result = @client.search_datasets_with_retry(query: "retry", retries: 3)
-
-    # Restore original sleep
-    define_singleton_method(:sleep, original_sleep)
-
-    assert_equal 1, result.length
-    assert_equal "Test Dataset", result.first[:title]
-    assert_equal [2, 4], sleep_calls  # Exponential backoff: 2^1, 2^2
-  end
-
-  def test_search_datasets_with_retry_max_retries_exceeded
-    stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
-      .with(query: { q: "fail" })
-      .to_return(status: 500).times(4)  # Fail 4 times (initial + 3 retries)
-
-    # Mock sleep to speed up test
-    original_sleep = method(:sleep)
-    define_singleton_method(:sleep) { |duration| }
-
-    error = assert_raises(RuntimeError) do
-      @client.search_datasets_with_retry(query: "fail", retries: 3)
-    end
-
-    # Restore original sleep
-    define_singleton_method(:sleep, original_sleep)
-
-    assert_match(/API Error: 500/, error.message)
   end
 
   def test_download_dataset_with_valid_dataset

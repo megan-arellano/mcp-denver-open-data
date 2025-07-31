@@ -15,11 +15,6 @@ VCR.configure do |config|
     match_requests_on: [:method, :uri, :headers, :body]
   }
 
-  # Filter sensitive data if needed
-  config.filter_sensitive_data('<API_KEY>') { ENV['API_KEY'] }
-  config.filter_sensitive_data('<USER_AGENT>') do |interaction|
-    interaction.request.headers['User-Agent']&.first
-  end
 end
 
 # Disable external HTTP requests during tests (VCR will handle allowed ones)

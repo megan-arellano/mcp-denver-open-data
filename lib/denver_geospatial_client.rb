@@ -48,21 +48,6 @@ module DenverGeospatial
       end
     end
 
-    def search_datasets_with_retry(query:, format: nil, updated_within_days: nil, limit: 20, retries: 3)
-      attempt = 0
-      begin
-        search_datasets(query: query, format: format, updated_within_days: updated_within_days, limit: limit)
-      rescue => e
-        attempt += 1
-        if attempt <= retries && e.message.include?("API Error: 5") # Retry on 5xx errors
-          sleep(2 ** attempt) # Exponential backoff: 2s, 4s, 8s
-          retry
-        else
-          raise e
-        end
-      end
-    end
-
     def download_dataset(dataset_id, format: nil)
       dataset = get_dataset_info(dataset_id)
       return { error: "Dataset not found: #{dataset_id}" } unless dataset

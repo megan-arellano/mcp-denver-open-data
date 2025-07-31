@@ -7,8 +7,11 @@ gem 'faraday', '~> 2.0'
 gem 'json', '~> 2.0'
 gem 'date'
 
-gem 'pry'
 group :development, :test do
-  gem 'rspec', '~> 3.12'
+  gem 'minitest', '~> 5.0'
   gem 'webmock', '~> 3.18'
+end
+
+group :development do
+  gem 'pry'
 end

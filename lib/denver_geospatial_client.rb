@@ -53,7 +53,7 @@ module DenverGeospatial
       return { error: "Dataset not found: #{dataset_id}" } unless dataset
 
       distributions = dataset[:distributions]
-      return { error: "No download options available for dataset: #{dataset_id}" } if distributions.empty?
+      return { error: "No download options available for dataset: #{dataset_id}" } if distributions.nil? || distributions.empty?
 
       # Find the requested format or use fallback priority
       distribution = find_best_distribution(distributions, format)

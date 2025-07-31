@@ -169,6 +169,6 @@ class DenverGeospatialClientTest < Minitest::Test
     result = @client.download_dataset("pdf_only", format: "CSV")
 
     assert result[:error]
-    assert_match(/Format 'CSV' not available/, result[:error])
+    assert_match("No download options available for dataset: pdf_only", result[:error])
   end
 end

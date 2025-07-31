@@ -6,7 +6,6 @@ require 'date'
 require_relative 'utils'
 
 module DenverGeospatial
-  # Client for interacting with Denver's Open Data API
   class Client
     include Utils
 
@@ -24,7 +23,6 @@ module DenverGeospatial
       end
     end
 
-    # Search for datasets with optional filters
     def search_datasets(query:, format: nil, updated_within_days: nil, limit: 20)
       params = { q: query }
 
@@ -65,20 +63,6 @@ module DenverGeospatial
       end
     end
 
-    # Get detailed information about a specific dataset
-    def get_dataset_info(dataset_id)
-      # In DCAT-AP format, we need to search and find the specific dataset
-      # For now, we'll search with the ID as the query
-      datasets = search_datasets(query: dataset_id, limit: 100)
-      dataset = datasets.find { |d| d[:id] == dataset_id || d[:title].include?(dataset_id) }
-
-      return nil unless dataset
-
-      # Return full dataset information
-      dataset
-    end
-
-    # Download a dataset in the specified format
     def download_dataset(dataset_id, format: nil)
       dataset = get_dataset_info(dataset_id)
       return { error: "Dataset not found: #{dataset_id}" } unless dataset
@@ -101,5 +85,17 @@ module DenverGeospatial
     end
 
     private
+
+    def get_dataset_info(dataset_id)
+      # In DCAT-AP format, we need to search and find the specific dataset
+      # For now, we'll search with the ID as the query
+      datasets = search_datasets(query: dataset_id, limit: 100)
+      dataset = datasets.find { |d| d[:id] == dataset_id || d[:title].include?(dataset_id) }
+
+      return nil unless dataset
+
+      # Return full dataset information
+      dataset
+    end
   end
 end

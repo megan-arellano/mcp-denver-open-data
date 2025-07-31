@@ -10,6 +10,7 @@ gem 'date'
 group :development, :test do
   gem 'minitest', '~> 5.0'
   gem 'webmock', '~> 3.18'
+  gem 'vcr', '~> 6.0'
 end
 
 group :development do

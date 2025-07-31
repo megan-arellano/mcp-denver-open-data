@@ -76,7 +76,7 @@ class DenverGeospatialClientTest < Minitest::Test
       @client.search_datasets(query: "timeout")
     end
 
-    assert_match(/API request timed out/, error.message)
+    assert_match("Network error: execution expired", error.message)
   end
 
   def test_download_dataset_with_valid_dataset

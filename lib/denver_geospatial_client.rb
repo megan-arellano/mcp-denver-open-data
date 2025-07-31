@@ -65,8 +65,6 @@ module DenverGeospatial
       end
     end
 
-
-
     # Get detailed information about a specific dataset
     def get_dataset_info(dataset_id)
       # In DCAT-AP format, we need to search and find the specific dataset

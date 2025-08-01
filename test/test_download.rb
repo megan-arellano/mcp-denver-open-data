@@ -38,7 +38,7 @@ begin
     params: {
       name: "download_dataset",
       arguments: {
-        dataset_id: "https://opendata-geospatialdenver.hub.arcgis.com/datasets/geospatialDenver::trails-and-sidewalks",
+        dataset_id: "bd48b3fabbf24ee9affff7f770881d64",
         format: "CSV"
       }
     }

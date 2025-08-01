@@ -1,6 +1,6 @@
 # Denver Geospatial Data MCP Server
 
-A Model Context Protocol (MCP) server that provides access to Denver's Open Data geospatial catalog. This server allows you to search and download datasets from Denver's extensive collection of geospatial data directly from your IDE.
+A Model Context Protocol (MCP) server that provides access to Denver's Open Data catalog. This server allows you to search and download datasets from Denver's collection of geospatial data directly from your IDE. This project was vibe coded with GitHub Copilot as a proof of concept.
 
 ## Features
 

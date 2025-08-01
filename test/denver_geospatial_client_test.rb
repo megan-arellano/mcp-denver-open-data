@@ -84,19 +84,12 @@ class DenverGeospatialClientTest < Minitest::Test
       # Use a real dataset ID that we know exists
       result = @client.search_datasets(query: "parks", limit: 1)
 
-      skip "No datasets found for testing download" if result.empty?
-
       dataset_id = result.first[:id]
       download_result = @client.download_dataset(dataset_id)
 
-      # Should either succeed or fail gracefully
-      if download_result[:error]
-        assert_match(/Dataset not found|No download options|Format.*not available/, download_result[:error])
-      else
-        assert download_result[:dataset_id]
-        assert download_result[:title]
-        assert download_result[:download_url]
-      end
+      assert download_result[:dataset_id]
+      assert download_result[:title] == "Trails and Sidewalks"
+      assert download_result[:download_url].include?('download')
     end
   end
 

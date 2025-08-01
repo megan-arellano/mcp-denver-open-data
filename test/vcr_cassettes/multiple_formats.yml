@@ -1,0 +1,122 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1?id=f90e355dd3874744a25c30fd2ddfd45b
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept:
+      - application/json
+      User-Agent:
+      - MCP-Denver-Geospatial-Client/1.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 01 Aug 2025 16:08:36 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+      Access-Control-Allow-Origin:
+      - "*"
+      Vary:
+      - Accept-Encoding
+      Strict-Transport-Security:
+      - max-age=31536000
+      X-Content-Type-Options:
+      - nosniff
+      Content-Security-Policy:
+      - upgrade-insecure-requests
+    body:
+      encoding: ASCII-8BIT
+      string: "{\n\t\"@context\": {\n\t\t\"dcat\": \"http://www.w3.org/ns/dcat#\",\n\t\t\"dct\":
+        \"http://purl.org/dc/terms/\",\n\t\t\"foaf\": \"http://xmlns.com/foaf/0.1/\",\n\t\t\"vcard\":
+        \"http://www.w3.org/2006/vcard/ns#\",\n\t\t\"ftype\": \"http://publications.europa.eu/resource/authority/file-type/\",\n\t\t\"lang\":
+        \"http://publications.europa.eu/resource/authority/language/\",\n\t\t\"skos\":
+        \"http://www.w3.org/2004/02/skos/core#\"\n\t},\n\t\"@id\": \"https://denvergov-geospatialdenver.opendata.arcgis.com\",\n\t\"@type\":
+        \"dcat:Catalog\",\n\t\"dct:description\": \"Open data is the first step to
+        an informed, transparent, and engaged community. Explore our data and tools,
+        provide feedback on what you would like to see next, and find out about opportunities
+        to get involved. \",\n\t\"dct:title\": \"Open Data Catalog\",\n\t\"dct:publisher\":
+        {\n\t\t\"@type\": \"foaf:Agent\",\n\t\t\"foaf:name\": \"geospatialDENVER:
+        Putting Denver on the map.\"\n\t},\n\t\"foaf:homepage\": {\n\t\t\"foaf:Document\":
+        \"https://denvergov-geospatialdenver.opendata.arcgis.com/search\",\n\t\t\"@type\":
+        \"foaf:Document\"\n\t},\n\t\"dct:language\": {\n\t\t\"@id\": \"lang/ENG\"\n\t},\n\t\"dct:creator\":
+        {\n\t\t\"@id\": \"https://geospatialDenver.maps.arcgis.com\",\n\t\t\"@type\":
+        \"foaf:Agent\",\n\t\t\"foaf:name\": \"geospatialDENVER: Putting Denver on
+        the map.\"\n\t},\n\t\"dcat:dataset\": [\n\t\t{\n\t\t\t\"@type\": \"dcat:Dataset\",\n\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/datasets/geospatialDenver::parks-medians-and-parkway-trees\",\n\t\t\t\"dct:title\":
+        \"Parks, Medians, and Parkway Trees\",\n\t\t\t\"dct:description\": \"<div
+        style='text-align:Left;'><div><p><span>This dataset is point representation
+        of trees managed by the Department of Parks and Recreation in the City and
+        County of Denver. Data is based GPS locations..</span></p></div></div>\",\n\t\t\t\"dcat:contactPoint\":
+        {\n\t\t\t\t\"@id\": \"https://geospatialDenver.maps.arcgis.com/sharing/rest/community/users/The_City_and_County_of_Denver?f=json\",\n\t\t\t\t\"@type\":
+        \"vcard:Kind\",\n\t\t\t\t\"vcard:fn\": \"The_City_and_County_of_Denver\",\n\t\t\t\t\"vcard:hasEmail\":
+        \"{{orgContactEmail}}\"\n\t\t\t},\n\t\t\t\"dct:publisher\": {\n\t\t\t\t\"@type\":
+        \"foaf:Agent\",\n\t\t\t\t\"foaf:name\": \"geospatialDENVER: Putting Denver
+        on the map.\"\n\t\t\t},\n\t\t\t\"dcat:theme\": {\n\t\t\t\t\"@type\": \"skos:Concept\",\n\t\t\t\t\"skos:prefLabel\":
+        \"Geospatial\"\n\t\t\t},\n\t\t\t\"dct:accessRights\": {\n\t\t\t\t\"@type\":
+        \"dct:RightsStatement\",\n\t\t\t\t\"@label\": {\n\t\t\t\t\t\"@value\": \"public\"\n\t\t\t\t}\n\t\t\t},\n\t\t\t\"dct:identifier\":
+        \"https://www.arcgis.com/home/item.html?id=f90e355dd3874744a25c30fd2ddfd45b&sublayer=241\",\n\t\t\t\"dcat:keyword\":
+        \"ODC\",\n\t\t\t\"dct:provenance\": {\n\t\t\t\t\"@type\": \"dct:ProvenanceStatement\",\n\t\t\t\t\"@label\":
+        {\n\t\t\t\t\t\"@value\": \"The City and County of Denver\"\n\t\t\t\t}\n\t\t\t},\n\t\t\t\"dct:issued\":
+        \"2019-12-16T22:18:52.000Z\",\n\t\t\t\"dct:modified\": \"2025-08-01T13:09:49.116Z\",\n\t\t\t\"dct:language\":
+        {\n\t\t\t\t\"@id\": \"lang/ENG\"\n\t\t\t},\n\t\t\t\"dct:spatial\": {\n\t\t\t\t\"@type\":
+        \"dct:Location\",\n\t\t\t\t\"dct:bbox\": [\n\t\t\t\t\t{\n\t\t\t\t\t\t\"@value\":
+        \"POLYGON((-105.6059,39.9134,-104.6026,39.9134,-104.6026,39.4736,-105.6059,39.4736,-105.6059,39.9134))\",\n\t\t\t\t\t\t\"@type\":
+        \"opengis:wktLiteral\"\n\t\t\t\t\t}\n\t\t\t\t]\n\t\t\t},\n\t\t\t\"dcat:distribution\":
+        [\n\t\t\t\t{\n\t\t\t\t\t\"@type\": \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\":
+        {\n\t\t\t\t\t\t\"@id\": \"https://opendata-geospatialdenver.hub.arcgis.com/datasets/geospatialDenver::parks-medians-and-parkway-trees\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/HTML\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"Web Page\",\n\t\t\t\t\t\"dct:title\": \"ArcGIS Hub Dataset\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_PARK_TREEINVENTORY_P/FeatureServer/241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/JSON\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"Esri REST\",\n\t\t\t\t\t\"dct:title\": \"ArcGIS GeoService\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/csv?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/CSV\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"CSV\",\n\t\t\t\t\t\"dct:title\": \"CSV\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/shapefile?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/ZIP\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"Shapefile\",\n\t\t\t\t\t\"dct:title\": \"ZIP\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/geojson?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/GEOJSON\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"GeoJSON\",\n\t\t\t\t\t\"dct:title\": \"GeoJSON\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/kml?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/KML\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"KML\",\n\t\t\t\t\t\"dct:title\": \"KML\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/filegdb?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/ZIP\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"File Geodatabase\",\n\t\t\t\t\t\"dct:title\": \"ZIP\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/featureCollection?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/TXT\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"Feature Collection\",\n\t\t\t\t\t\"dct:title\": \"TXT\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/excel?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/XLSX\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"Excel\",\n\t\t\t\t\t\"dct:title\": \"XLSX\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/geoPackage?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/GPKG\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"GeoPackage\",\n\t\t\t\t\t\"dct:title\": \"GPKG\"\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\t\"@type\":
+        \"dcat:Distribution\",\n\t\t\t\t\t\"dcat:accessURL\": {\n\t\t\t\t\t\t\"@id\":
+        \"https://opendata-geospatialdenver.hub.arcgis.com/api/download/v1/items/f90e355dd3874744a25c30fd2ddfd45b/sqlite?layers=241\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:format\":
+        {\n\t\t\t\t\t\t\"@id\": \"ftype/GDB\"\n\t\t\t\t\t},\n\t\t\t\t\t\"dct:description\":
+        \"SQLite Geodatabase\",\n\t\t\t\t\t\"dct:title\": \"GDB\"\n\t\t\t\t}\n\t\t\t]\n\t\t}\n\t]\n}"
+  recorded_at: Fri, 01 Aug 2025 16:08:36 GMT
+recorded_with: VCR 6.3.1

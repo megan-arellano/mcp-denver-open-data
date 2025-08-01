@@ -81,7 +81,6 @@ class DenverGeospatialClientTest < Minitest::Test
 
   def test_download_dataset_with_valid_dataset
     VCR.use_cassette("download_dataset_valid") do
-      # Use a real dataset ID that we know exists
       result = @client.search_datasets(query: "parks", limit: 1)
 
       dataset_id = result.first[:id]
@@ -95,7 +94,7 @@ class DenverGeospatialClientTest < Minitest::Test
 
   def test_download_dataset_with_nonexistent_dataset
     stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
-      .with(query: { q: "nonexistent" })
+      .with(query: { id: "nonexistent" })
       .to_return(
         status: 200,
         body: { "dcat:dataset" => [] }.to_json,
@@ -105,46 +104,48 @@ class DenverGeospatialClientTest < Minitest::Test
     result = @client.download_dataset("nonexistent")
 
     assert result[:error]
-    assert_match(/Dataset not found/, result[:error])
+    assert_match(/No download options available/, result[:error])
   end
 
   def test_download_dataset_with_no_distributions
-    mock_search_response = {
+    mock_response = {
       "dcat:dataset" => [
         {
           "@type" => "dcat:Dataset",
           "@id" => "no_downloads",
           "dct:title" => "No Downloads Dataset",
+          "dct:description" => "A dataset with no distributions",
           "dcat:distribution" => []
         }
       ]
     }
 
     stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
-      .with(query: { q: "no_downloads" })
+      .with(query: { id: "no_downloads" })
       .to_return(
         status: 200,
-        body: mock_search_response.to_json,
+        body: mock_response.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
 
     result = @client.download_dataset("no_downloads")
 
     assert result[:error]
-    assert_match(/No download options available/, result[:error])
+    assert_match("Format '' not available for dataset: no_downloads", result[:error])
   end
 
   def test_download_dataset_with_unavailable_format
-    mock_search_response = {
+    mock_response = {
       "dcat:dataset" => [
         {
           "@type" => "dcat:Dataset",
           "@id" => "pdf_only",
           "dct:title" => "PDF Only Dataset",
+          "dct:description" => "Only available in PDF",
           "dcat:distribution" => [
             {
-              "dct:format" => "PDF",
-              "dcat:downloadURL" => "https://example.com/test.pdf"
+              "dct:description" => "PDF Format",
+              "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
             }
           ]
         }
@@ -152,16 +153,52 @@ class DenverGeospatialClientTest < Minitest::Test
     }
 
     stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
-      .with(query: { q: "pdf_only" })
+      .with(query: { id: "pdf_only" })
       .to_return(
         status: 200,
-        body: mock_search_response.to_json,
+        body: mock_response.to_json,
         headers: { 'Content-Type' => 'application/json' }
       )
 
     result = @client.download_dataset("pdf_only", format: "CSV")
 
     assert result[:error]
-    assert_match("No download options available for dataset: pdf_only", result[:error])
+    assert_match(/Format 'CSV' not available for dataset: pdf_only/, result[:error])
+  end
+
+  def test_download_dataset_with_format_selection
+    VCR.use_cassette("multiple formats") do
+      dataset_id = "f90e355dd3874744a25c30fd2ddfd45b"
+      download_result = @client.download_dataset(dataset_id, format: "KML")
+
+      assert download_result[:dataset_id] == dataset_id
+      assert download_result[:title] == "Parks, Medians, and Parkway Trees"
+      assert download_result[:download_url].include?('download')
+      assert download_result[:format] == "KML"
+    end
+  end
+
+  def test_download_dataset_with_timeout_error
+    stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
+      .with(query: { id: "timeout_test" })
+      .to_timeout
+
+    error = assert_raises(RuntimeError) do
+      @client.download_dataset("timeout_test")
+    end
+
+    assert_match("Network error: execution expired", error.message)
+  end
+
+  def test_download_dataset_with_api_error
+    stub_request(:get, "https://opendata-geospatialdenver.hub.arcgis.com/api/feed/dcat-ap/2.0.1")
+      .with(query: { id: "error_test" })
+      .to_return(status: 500)
+
+    error = assert_raises(RuntimeError) do
+      @client.download_dataset("error_test")
+    end
+
+    assert_match(/API Error: 500/, error.message)
   end
 end

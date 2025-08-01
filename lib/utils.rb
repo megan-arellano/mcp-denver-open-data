@@ -114,13 +114,17 @@ module DenverGeospatial
       datasets
     end
 
+    def parse_id(dataset_data)
+      dataset_data['dct:identifier'].gsub(/.*[?&]id=([^&]+).*/, '\1')
+    end
+
     # Parse individual dataset from DCAT-AP format
     def parse_dataset(dataset_data)
       title = extract_title(dataset_data)
       description = extract_description(dataset_data)
 
       {
-        id: dataset_data['@id'] || dataset_data['identifier'] || title.gsub(/\s+/, '_').downcase,
+        id: parse_id(dataset_data),
         title: title,
         description: description,
         modified: extract_date(dataset_data['dct:modified'] || dataset_data['modified']),
@@ -168,16 +172,16 @@ module DenverGeospatial
     end
 
     # Find the best distribution format for download
-    def find_best_distribution(distributions, requested_format)
-      return distributions.first if distributions.size == 1
+    def find_best_distribution(dataset, requested_format)
+      distributions = dataset["dcat:distribution"]
 
       if requested_format
         # Find exact match
-        exact_match = distributions.find { |d| d[:format].upcase == requested_format.upcase }
+        exact_match = distributions.find { |d| d["dcat:accessURL"]["@id"].upcase == requested_format.upcase }
         return exact_match if exact_match
 
         # Find partial match
-        partial_match = distributions.find { |d| d[:format].upcase.include?(requested_format.upcase) }
+        partial_match = distributions.find { |d| d["dcat:accessURL"]["@id"].upcase.include?(requested_format.upcase) }
         return partial_match if partial_match
 
         return nil # Requested format not found
@@ -187,7 +191,7 @@ module DenverGeospatial
       priority_formats = ['CSV', 'GEOJSON', 'JSON', 'SHAPEFILE', 'SHP', 'EXCEL', 'XLSX']
 
       priority_formats.each do |format|
-        match = distributions.find { |d| d[:format].upcase.include?(format) }
+        match = distributions.find { |d| d["dcat:accessURL"]["@id"].upcase.include?(format) }
         return match if match
       end
 

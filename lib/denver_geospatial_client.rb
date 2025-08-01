@@ -50,37 +50,41 @@ module DenverGeospatial
 
     def download_dataset(dataset_id, format: nil)
       dataset = get_dataset_info(dataset_id)
-      return { error: "Dataset not found: #{dataset_id}" } unless dataset
-
-      distributions = dataset[:distributions]
-      return { error: "No download options available for dataset: #{dataset_id}" } if distributions.nil? || distributions.empty?
+      return { error: "No download options available for dataset: #{dataset_id}" } unless dataset
 
       # Find the requested format or use fallback priority
-      distribution = find_best_distribution(distributions, format)
-      return { error: "Format '#{format}' not available for dataset: #{dataset_id}" } unless distribution
+      distribution = find_best_distribution(dataset, format)
 
+      return { error: "Format '#{format}' not available for dataset: #{dataset_id}" } unless distribution
       {
         dataset_id: dataset_id,
-        title: dataset[:title],
-        format: distribution[:format],
-        download_url: distribution[:download_url],
+        title: dataset["dct:title"],
+        format: distribution["dct:description"],
+        download_url: distribution["dcat:accessURL"]["@id"],
         file_size: distribution[:file_size],
-        description: dataset[:description]
+        description: dataset["dct:description"]
       }
     end
 
     private
 
     def get_dataset_info(dataset_id)
-      # In DCAT-AP format, we need to search and find the specific dataset
-      # For now, we'll search with the ID as the query
-      datasets = search_datasets(query: dataset_id, limit: 100)
-      dataset = datasets.find { |d| d[:id] == dataset_id || d[:title].include?(dataset_id) }
+      params = { id: dataset_id }
 
-      return nil unless dataset
+      begin
+        response = @connection.get(BASE_URL, params)
+        raise "API Error: #{response.status}" unless response.success?
 
-      # Return full dataset information
-      dataset
+        dataset = response.body["dcat:dataset"][0]
+
+      rescue Faraday::TimeoutError => e
+        raise "API request timed out: #{e.message}"
+      rescue Faraday::Error => e
+        raise "Network error: #{e.message}"
+      rescue => e
+        raise "Unexpected error: #{e.message}"
+      end
     end
+
   end
 end

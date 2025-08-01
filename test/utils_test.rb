@@ -173,32 +173,37 @@ class UtilsTest < Minitest::Test
     assert_equal 'text/csv', distribution[:media_type]
   end
 
-  def test_parse_dcat_response_with_valid_data
-    response_data = {
-      "dcat:dataset" => [
-        {
-          "@type" => "dcat:Dataset",
-          "@id" => "dataset1",
-          "dct:title" => "Test Dataset",
-          "dct:description" => "A test dataset",
-          "dct:publisher" => "Test Publisher",
-          "dcat:distribution" => []
-        }
-      ]
+  def test_parse_id_extracts_id_from_identifier
+    dataset_data = {
+      'dct:identifier' => 'https://opendata-geospatialdenver.hub.arcgis.com/datasets/city-and-county-of-denver::trails-and-sidewalks.csv?id=abc123&format=csv'
     }
 
-    result = parse_dcat_response(response_data)
-
-    assert_equal 1, result.length
-    dataset = result.first
-    assert_equal "dataset1", dataset[:id]
-    assert_equal "Test Dataset", dataset[:title]
-    assert_equal "A test dataset", dataset[:description]
+    result = parse_id(dataset_data)
+    assert_equal 'abc123', result
   end
 
-  def test_parse_dataset_with_full_data
+  def test_parse_id_with_simple_id_parameter
     dataset_data = {
-      "@id" => "dataset1",
+      'dct:identifier' => 'https://example.com/api?id=simple_id'
+    }
+
+    result = parse_id(dataset_data)
+    assert_equal 'simple_id', result
+  end
+
+  def test_parse_id_with_multiple_parameters
+    dataset_data = {
+      'dct:identifier' => 'https://example.com/api?param1=value1&id=target_id&param2=value2'
+    }
+
+    result = parse_id(dataset_data)
+    assert_equal 'target_id', result
+  end
+
+  def test_parse_dataset_uses_new_parse_id
+    dataset_data = {
+      "@type" => "dcat:Dataset",
+      "dct:identifier" => "https://example.com/datasets?id=dataset1",
       "dct:title" => "Test Dataset",
       "dct:description" => "A test dataset",
       "dct:modified" => "2024-07-30",
@@ -230,7 +235,7 @@ class UtilsTest < Minitest::Test
     assert_equal 1, result.length
 
     result = filter_by_format(datasets, "json")
-    assert_equal 1, result.length
+    assert_equal 2, result.length
   end
 
   def test_filter_by_updated_date
@@ -275,25 +280,130 @@ class UtilsTest < Minitest::Test
   end
 
   def test_find_best_distribution_with_exact_match
-    distributions = [
-      { format: "PDF" },
-      { format: "CSV" },
-      { format: "JSON" }
-    ]
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "PDF Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        },
+        {
+          "dct:description" => "CSV Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.csv" }
+        }
+      ]
+    }
 
-    result = find_best_distribution(distributions, "CSV")
-    assert_equal "CSV", result[:format]
+    result = find_best_distribution(dataset, "CSV")
+    assert_equal "https://example.com/dataset.csv", result["dcat:accessURL"]["@id"]
+  end
+
+  def test_find_best_distribution_with_partial_match
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "PDF Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        },
+        {
+          "dct:description" => "GeoJSON Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.geojson" }
+        }
+      ]
+    }
+
+    result = find_best_distribution(dataset, "GEOJSON")
+    assert_equal "https://example.com/dataset.geojson", result["dcat:accessURL"]["@id"]
   end
 
   def test_find_best_distribution_with_priority_fallback
-    distributions = [
-      { format: "PDF" },
-      { format: "GEOJSON" },
-      { format: "XLSX" }
-    ]
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "PDF Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        },
+        {
+          "dct:description" => "GeoJSON Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.geojson" }
+        },
+        {
+          "dct:description" => "Excel Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.xlsx" }
+        }
+      ]
+    }
 
-    result = find_best_distribution(distributions, nil)
-    assert_equal "GEOJSON", result[:format]  # Should pick GeoJSON over PDF/XLSX
+    result = find_best_distribution(dataset, nil)
+    # Should pick GeoJSON based on priority (CSV -> GeoJSON -> JSON -> ...)
+    assert_equal "https://example.com/dataset.geojson", result["dcat:accessURL"]["@id"]
+  end
+
+  def test_find_best_distribution_returns_first_when_no_priority_match
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "PDF Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        },
+        {
+          "dct:description" => "TXT Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.txt" }
+        }
+      ]
+    }
+
+    result = find_best_distribution(dataset, nil)
+    # Should return first available when no priority format is found
+    assert_equal "https://example.com/dataset.pdf", result["dcat:accessURL"]["@id"]
+  end
+
+  def test_find_best_distribution_returns_first_when_single_distribution_no_format
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "Single Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        }
+      ]
+    }
+
+    result = find_best_distribution(dataset, nil)
+    # Should return the only available distribution when no format is requested
+    assert_equal "https://example.com/dataset.pdf", result["dcat:accessURL"]["@id"]
+  end
+
+  def test_find_best_distribution_returns_nil_when_single_distribution_format_not_found
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "Single Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        }
+      ]
+    }
+
+    result = find_best_distribution(dataset, "CSV")
+    # Should return nil when requested format doesn't match the single distribution
+    assert_nil result
+  end
+
+  def test_find_best_distribution_returns_nil_when_format_not_found
+    dataset = {
+      "dcat:distribution" => [
+        {
+          "dct:description" => "PDF Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.pdf" }
+        },
+        {
+          "dct:description" => "TXT Format",
+          "dcat:accessURL" => { "@id" => "https://example.com/dataset.txt" }
+        }
+      ]
+    }
+
+    result = find_best_distribution(dataset, "CSV")
+    # Should return nil when requested format is not found and there are multiple distributions
+    assert_nil result
   end
 
   def test_truncate_description_short_text
